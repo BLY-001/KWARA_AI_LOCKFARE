@@ -564,6 +564,59 @@ Ready for Vercel deployment with corrected syntax.
 - None found during implementation
 
 **Human check/decision:**
+
+## Entry 16: Budget Input and Enhanced Negotiation UI Implementation
+**Date:** December 19, 2026
+
+**What I was asked to do:**
+Implement three focused polish upgrades while preserving all existing guardrails, sample data, and rule-based pricing:
+1. Add optional "Budget / max price (₦, optional)" input to Trip Screen with validation and state clearing
+2. Add "Budget fit" comparison badge to Fair Fare Screen with AI/code distinction
+3. Enhance Negotiate Screen with interactive features: turn status, quick actions, and AI fair-price suggestion preview
+
+**What I implemented:**
+
+1. **Trip Screen Enhancements (components/TripScreen.tsx & app/page.tsx):**
+   - Added optional budget input field with validation (₦200-₦50,000, rounded to nearest 50)
+   - Included clear helper note explaining it's a private preference for coaching
+   - Added validation with inline error messages that don't break the trip flow
+   - Implemented state clearing when any input changes (route, vehicle, condition, or budget)
+   - Updated main page to handle budget state and integrate with existing flow
+
+2. **Fair Fare Screen Enhancements (components/FairFareScreen.tsx):**
+   - Added "Budget fit" comparison badge showing relationship to calculated fare range
+   - Implemented categories: Below guardrails, Tight/Stretch vs. High, Within Fair range, Above High
+   - Added clear distinction between "What code decided" (price range) vs. "Words by AI" (explanation)
+   - Maintained strict validation of AI numbers against engine-computed facts with 3s timeout fallback
+
+3. **Negotiate Screen Enhancements (components/NegotiateScreen.tsx):**
+   - Added turn indicator showing "Your turn to offer" vs. "Driver's turn" vs. "Driver thinking..."
+   - Implemented quick action buttons: "Accept current ask (₦X)" and "Walk away"
+   - Added one-tap "Use AI fair-price suggestion" button that submits engine-capped offer
+   - Included compact "AI fair-price suggestion" preview in Co-Pilot card with "estimate" label
+   - Enhanced visual feedback with color-coded turn indicators and status badges
+
+**Preserved Guardrails:**
+- AI never chooses, approves, or mutates prices - all pricing remains rule-based
+- OPENROUTER_API_KEY stays server-side only
+- Template fallbacks maintained for when AI times out or is unset
+- All guardrails and validation preserved (round50, min/max limits)
+- Sample data and demo functionality unchanged
+
+**Files Modified:**
+- components/TripScreen.tsx: Added budget input with validation
+- app/page.tsx: Integrated budget state and clearing logic
+- components/FairFareScreen.tsx: Added budget fit comparison and AI/code distinction
+- components/NegotiateScreen.tsx: Enhanced interactivity with turn status and quick actions
+
+**Verification:**
+- All changes are TypeScript-valid and JSX-compliant
+- State management properly integrated with existing flow
+- UI enhancements are mobile-responsive and accessible
+- No breaking changes to core pricing engine or API interactions
+
+**Human check/decision:**
+Implementation complete and ready for Vercel redeployment. Please verify the enhanced user experience.
 ✅ Checkpoint 7 complete. Review final freeze implementation and documentation.
 Ready for contest submission with complete deliverables.
 
