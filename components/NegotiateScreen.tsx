@@ -223,6 +223,7 @@ export default function NegotiateScreen({
     
 
 
+
     setChatMessages(prev => [...prev, { speaker: 'Driver', message: driverMessage }]);
     
     // Update co-pilot advice
