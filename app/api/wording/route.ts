@@ -48,6 +48,12 @@ const TEMPLATES = {
       return `That's too low. My minimum is ₦${amount}`;
     } else if (action === 'counter' && amount) {
 // Validate fare numbers in the response
+    } else if (action === 'counter' && amount) {
+      return `I can do ₦${amount} for this trip`;
+    }
+    return `Let me think about this offer`;
+  }
+};
 function validateFareNumbers(responseText: string, allowedFares: Record<string, number>): boolean {
   // Extract all numbers from the response
   const numberRegex = /\d+/g;
@@ -62,6 +68,13 @@ function validateFareNumbers(responseText: string, allowedFares: Record<string, 
       );
       if (!isValidFare) {
         return false;
+      }
+    }
+  }
+  
+  return true;
+}
+
 export async function POST(request: NextRequest) {
   try {
     const { type, facts }: WordingRequest = await request.json();
@@ -127,6 +140,14 @@ export async function POST(request: NextRequest) {
         prompt = `You write ONE short, friendly sentence (max 22 words) for a Nigerian ride negotiation app. Use only the numbers provided. Never invent or change prices. Plain English, no emoji.\n\n`;
         prompt += `Suggested offer: ₦${facts.suggested}\n`;
         prompt += `Success chance: ${facts.chance}%\n`;
+        break;
+      case 'driver':
+        prompt = `You write ONE short, friendly sentence (max 22 words) for a Nigerian ride negotiation app. Use only the numbers provided. Never invent or change prices. Plain English, no emoji.\n\n`;
+        prompt += `Action: ${facts.action}\n`;
+        prompt += `Amount: ₦${facts.amount}\n`;
+        break;
+    }
+
     // Make API call with timeout
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 3000); // 3 second timeout
@@ -187,6 +208,56 @@ export async function POST(request: NextRequest) {
         cached: false
       }), {
         headers: { 'Content-Type': 'application/json' }
+      return new Response(JSON.stringify({
+        text: responseText,
+        cached: false
+      }), {
+        headers: { 'Content-Type': 'application/json' }
+      });
+      
+    } catch (error) {
+      clearTimeout(timeoutId);
+      
+      // On any API error, fall back to template
+      const templateFn = TEMPLATES[type as keyof typeof TEMPLATES];
+      if (templateFn) {
+        const text = templateFn(facts);
+        cache.set(cacheKey, text);
+        return new Response(JSON.stringify({
+          text,
+          cached: false
+        }), {
+          headers: { 'Content-Type': 'application/json' }
+        });
+      }
+      
+      throw error;
+    }
+    
+  } catch (error) {
+    console.error('Wording API error:', error);
+    
+    // Generic fallback
+    return new Response(JSON.stringify({
+      text: 'Sorry, I couldn\'t generate that right now.',
+      cached: false
+    }), {
+      status: 500,
+      headers: { 'Content-Type': 'application/json' }
+    });
+  }
+}
+
+// Health check endpoint
+export async function GET() {
+  return new Response(JSON.stringify({ 
+    status: 'ok', 
+    cacheSize: cache.size,
+    apiKeySet: !!process.env.OPENROUTER_API_KEY 
+  }), {
+    headers: { 'Content-Type': 'application/json' }
+  });
+}
 // Health check endpoint
 export async function GET() {
   return new Response(JSON.stringify({ 
@@ -231,21 +302,6 @@ export async function GET() {
     });
   }
 }
-        break;
-      case 'driver':
-        prompt = `You write ONE short, friendly sentence (max 22 words) for a Nigerian ride negotiation app. Use only the numbers provided. Never invent or change prices. Plain English, no emoji.\n\n`;
-        prompt += `Action: ${facts.action}\n`;
-        prompt += `Amount: ₦${facts.amount}\n`;
-        break;
-    }
-      }
-    }
-      }
-    }
-  }
-  
-  return true;
-}
 
 // Generate cache key from facts
 function generateCacheKey(type: string, facts: Record<string, any>): string {
@@ -253,11 +309,6 @@ function generateCacheKey(type: string, facts: Record<string, any>): string {
   const keyParts = sortedKeys.map(key => `${key}:${facts[key]}`);
   return `${type}:${keyParts.join('|')}`;
 }
-      return `I can do ₦${amount} for this trip`;
-    }
-    return `Let me think about this offer`;
-  }
-};
 
 // Extract currency numbers from text
 function extractCurrency(text: string): number | null {

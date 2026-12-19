@@ -92,6 +92,17 @@ export default function NegotiateScreen({
         driverMessage = `I can do ₦${response.ask.toLocaleString()} for this trip`;
         break;
     }
+    
+    setChatMessages(prev => [...prev, { speaker: 'Driver', message: driverMessage }]);
+    
+    // Get new co-pilot advice
+    const advice = coPilot(fareResult, response, currentAsk);
+    setCoPilotAdvice(advice);
+    
+    // Hide loading state
+    setIsLoading(false);
+  };
+
   // Handle accept last price
   const handleAcceptLastPrice = () => {
     const savings = fareResult.high - currentAsk;
