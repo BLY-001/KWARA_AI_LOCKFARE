@@ -111,9 +111,6 @@ export default function ChatBubble({
       }`}>
         <div className="text-sm">
           {isGenerating ? 'Generating response...' : displayMessage}
-          {!isRider && !isGenerating && (
-            <span className="text-xs text-muted ml-2">Words by AI</span>
-          )}
         </div>
         {timestamp && (
           <div className={`text-xs mt-1 ${isRider ? 'text-primary-200' : 'text-muted'}`}>

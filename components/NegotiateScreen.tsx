@@ -43,11 +43,13 @@ export default function NegotiateScreen({
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [showLastPrice, setShowLastPrice] = useState<boolean>(false);
   const [coPilotAdvice, setCoPilotAdvice] = useState<CoPilotAdvice | null>(null);
+  const [offersLeft, setOffersLeft] = useState<number>(MAX_OFFERS);
 
   // Initialise once per fare: the driver opens at the high price
   useEffect(() => {
     setCurrentAsk(fareResult.high);
     setOffers([]);
+    setOffersLeft(MAX_OFFERS);
     setShowLastPrice(false);
     setChatMessages([
       { speaker: 'Driver', message: `My price is ₦${fareResult.high.toLocaleString()}` }
@@ -59,6 +61,7 @@ export default function NegotiateScreen({
   const handleOffer = async (offer: number) => {
     const newOffers = [...offers, offer];
     setOffers(newOffers);
+    setOffersLeft(prev => prev - 1);
     setChatMessages(prev => [
       ...prev,
       { speaker: 'Rider', message: `I offer ₦${offer.toLocaleString()}` }
@@ -138,7 +141,7 @@ export default function NegotiateScreen({
     }
   };
 
-  const inputsDisabled = isLoading || showLastPrice || offers.length >= MAX_OFFERS;
+  const inputsDisabled = isLoading || showLastPrice || offersLeft <= 0;
 
   // Generate offer chips (80%, 95%, 100% of fair), rounded to nearest 50
   const offerChips = [
@@ -164,10 +167,10 @@ export default function NegotiateScreen({
       <div className="text-center py-2">
         <div className={`inline-block px-3 py-1 rounded-full text-sm font-medium ${
           isLoading ? 'bg-warning text-ink' : 
-          offers.length % 2 === 0 ? 'bg-accent text-ink' : 'bg-primary text-white'
+          offersLeft > 0 ? 'bg-accent text-ink' : 'bg-primary text-white'
         }`}>
           {isLoading ? 'Driver thinking...' : 
-           offers.length % 2 === 0 ? 'Your turn to offer' : 'Driver\'s turn'}
+           offersLeft > 0 ? 'Your turn to offer' : 'No more offers left'}
         </div>
       </div>
 
@@ -190,15 +193,15 @@ export default function NegotiateScreen({
 
       {/* Offers Left Counter */}
       <div className="text-center text-sm text-muted mb-4">
-        Offers left: {Math.max(0, MAX_OFFERS - offers.length)} of {MAX_OFFERS}
+        Offers left: {offersLeft} of {MAX_OFFERS}
       </div>
 
       {/* Quick Actions */}
-      {!isLoading && !showLastPrice && offers.length < MAX_OFFERS && (
+      {!isLoading && !showLastPrice && offersLeft > 0 && (
         <div className="grid grid-cols-2 gap-3 mb-6">
           <button
             onClick={handleAcceptCurrentAsk}
-            className="py-3 bg-success text-white rounded-lg font-semibold hover:bg-opacity-90 active:scale-[0.98]"
+            className="py-3 bg-green-700 hover:bg-green-800 text-white font-semibold min-h-[48px] rounded-xl"
           >
             Accept ₦{currentAsk.toLocaleString()}
           </button>
@@ -279,11 +282,6 @@ export default function NegotiateScreen({
           </div>
         </div>
       )}
-
-      {/* Demo badge */}
-      <div className="fixed top-4 right-4 text-xs bg-surface px-2 py-1 rounded-full shadow-sm">
-        <span className="text-primary">Price by code</span> | <span className="text-accent">Words by AI</span>
-      </div>
     </div>
   );
 }

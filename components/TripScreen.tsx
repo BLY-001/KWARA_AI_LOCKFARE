@@ -34,10 +34,12 @@ export default function TripScreen({
   vehicleTypes,
   conditions
 }: TripScreenProps) {
+  const [budgetDraft, setBudgetDraft] = useState<string>('');
   const [budgetError, setBudgetError] = useState<string | null>(null);
   const isFormComplete = selectedRoute && selectedVehicle && selectedCondition;
 
   const handleBudgetChange = (value: string) => {
+    setBudgetDraft(value);
     setBudgetError(null);
     
     // Allow empty input
@@ -46,7 +48,7 @@ export default function TripScreen({
       return;
     }
     
-    // Remove non-numeric characters except commas
+    // Remove non-numeric characters
     const numericValue = value.replace(/[^0-9]/g, '');
     
     // Convert to number
@@ -57,13 +59,29 @@ export default function TripScreen({
       return;
     }
     
-    // Validate range (using reasonable bounds)
-    if (numValue < 200 || numValue > 50000) {
-      setBudgetError('Budget should be between ₦200 and ₦50,000');
-    } else {
-      // Round to nearest 50
-      const rounded = round50(numValue);
-      onBudgetChange(rounded);
+    // Store the draft value but don't validate range until blur/submit
+    onBudgetChange(numValue);
+  };
+
+  const handleBudgetBlur = () => {
+    if (budgetDraft === '') {
+      setBudgetError(null);
+      return;
+    }
+    
+    const numericValue = budgetDraft.replace(/[^0-9]/g, '');
+    const numValue = numericValue ? parseInt(numericValue, 10) : null;
+    
+    if (numValue !== null) {
+      // Validate range on blur
+      if (numValue < 200 || numValue > 50000) {
+        setBudgetError('Budget should be between ₦200 and ₦50,000');
+      } else {
+        // Apply round50 normalization
+        const rounded = round50(numValue);
+        onBudgetChange(rounded);
+        setBudgetDraft(rounded.toString());
+      }
     }
   };
 
@@ -147,10 +165,13 @@ export default function TripScreen({
         </p>
         <input
           type="text"
-          value={budget?.toString() || ''}
+          inputMode="numeric"
+          pattern="[0-9]*"
+          value={budgetDraft || budget?.toString() || ''}
           onChange={(e) => handleBudgetChange(e.target.value)}
+          onBlur={handleBudgetBlur}
           placeholder="Enter maximum amount"
-          className="w-full p-4 border border-muted rounded-xl bg-surface focus:outline-none focus:ring-2 focus:ring-primary"
+          className="w-full p-4 border border-muted rounded-xl bg-surface focus:outline-none focus:ring-2 focus:ring-primary min-h-[48px]"
         />
         {budgetError && (
           <p className="text-sm text-danger mt-2">{budgetError}</p>

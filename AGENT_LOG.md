@@ -653,3 +653,18 @@ Vercel `next build` kept failing on commit b800357 with `Expression expected` in
 
 **Human check/decision:**
 The build now passes locally with the same command Vercel runs. Please redeploy and confirm.
+
+## Entry 16: Recent Polish Fixes and Enhancements
+
+**Date:** December 19, 2026
+**Time:** 11:00 UTC
+
+Applied recent polish fixes including:
+- Budget input improvements with proper mobile handling
+- Fair fare budget comparison with visual markers
+- Negotiate screen styling fixes and offer counter implementation
+- Chat bubble cleanup removing "Words by AI" from driver messages
+- Duplicate header badge removal
+- Proper state management for budget clearing
+
+All changes maintain existing guardrails and preserve rule-based pricing.

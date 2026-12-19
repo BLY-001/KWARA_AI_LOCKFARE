@@ -27,17 +27,14 @@ export default function FairFareScreen({
     if (!budget) return '';
     
     if (budget < fareResult.low) {
-      return 'Below guardrails';
-    } else if (budget < fareResult.fair * 0.9) {
-      return 'Tight / Stretch vs. High';
-    } else if (budget >= fareResult.fair * 0.9 && budget <= fareResult.fair * 1.1) {
-      return 'Within Fair range';
-    } else if (budget >= fareResult.fair * 1.1 && budget <= fareResult.high) {
-      return 'Within Fair range';
-    } else if (budget > fareResult.high) {
-      return 'Above High';
+      return 'Below fair range — tight budget';
+    } else if (budget >= fareResult.low && budget <= fareResult.fair) {
+      return 'Within fair range — good target';
+    } else if (budget > fareResult.fair && budget <= fareResult.high) {
+      return 'Above fair — room to negotiate down';
+    } else {
+      return 'Comfortably above fair range';
     }
-    return 'Under Low';
   };
 
   const budgetFit = getBudgetFit();
@@ -106,6 +103,15 @@ export default function FairFareScreen({
               className="absolute top-1/2 w-6 h-6 bg-primary rounded-full transform -translate-y-1/2 border-4 border-white shadow"
               style={{ left: `${fairPercentage}%` }}
             ></div>
+            {/* Budget marker if budget exists */}
+            {budget && (
+              <div 
+                className="absolute top-1/2 w-4 h-4 bg-green-500 rounded-full transform -translate-y-1/2 border-2 border-white shadow"
+                style={{ 
+                  left: `${Math.min(100, Math.max(0, ((budget - fareResult.low) / (fareResult.high - fareResult.low)) * 100))}%` 
+                }}
+              ></div>
+            )}
           </div>
           <div className="flex justify-between text-sm text-muted">
             <span>₦{fareResult.low.toLocaleString()}</span>
@@ -117,7 +123,7 @@ export default function FairFareScreen({
         {budget && budgetFit && (
           <div className="mb-6">
             <div className="inline-block px-3 py-1 bg-surface border border-muted rounded-full text-sm">
-              Budget fit: <span className="font-medium">{budgetFit}</span>
+              {budgetFit}
             </div>
           </div>
         )}
