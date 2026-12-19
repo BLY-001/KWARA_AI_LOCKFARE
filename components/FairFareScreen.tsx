@@ -5,12 +5,14 @@ import { FareResult } from '../lib/engine';
 
 interface FairFareScreenProps {
   fareResult: FareResult;
+  budget: number | null;
   onNavigate: () => void;
   onBack: () => void;
 }
 
 export default function FairFareScreen({
   fareResult,
+  budget,
   onNavigate,
   onBack
 }: FairFareScreenProps) {
@@ -20,6 +22,26 @@ export default function FairFareScreen({
   // Calculate percentage positions for the markers
   const fairPercentage = ((fareResult.fair - fareResult.low) / (fareResult.high - fareResult.low)) * 100;
   
+  // Determine budget fit
+  const getBudgetFit = (): string => {
+    if (!budget) return '';
+    
+    if (budget < fareResult.low) {
+      return 'Below guardrails';
+    } else if (budget < fareResult.fair * 0.9) {
+      return 'Tight / Stretch vs. High';
+    } else if (budget >= fareResult.fair * 0.9 && budget <= fareResult.fair * 1.1) {
+      return 'Within Fair range';
+    } else if (budget >= fareResult.fair * 1.1 && budget <= fareResult.high) {
+      return 'Within Fair range';
+    } else if (budget > fareResult.high) {
+      return 'Above High';
+    }
+    return 'Under Low';
+  };
+
+  const budgetFit = getBudgetFit();
+
   // Fetch AI-generated reason
   useEffect(() => {
     const fetchReason = async () => {
@@ -91,13 +113,22 @@ export default function FairFareScreen({
           </div>
         </div>
 
+        {/* Budget Fit Badge */}
+        {budget && budgetFit && (
+          <div className="mb-6">
+            <div className="inline-block px-3 py-1 bg-surface border border-muted rounded-full text-sm">
+              Budget fit: <span className="font-medium">{budgetFit}</span>
+            </div>
+          </div>
+        )}
+
         {/* Reason */}
         <div className="bg-surface p-4 rounded-xl border border-muted mb-8">
           <p className="text-lg">
             {loading ? 'Generating reason...' : reasonText}
           </p>
           <div className="text-xs text-muted mt-2">
-            Words by AI
+            {loading ? 'Words by AI' : 'Words by AI'}
           </div>
         </div>
 

@@ -119,6 +119,25 @@ export default function NegotiateScreen({
     onBack();
   };
 
+  // Handle accept current ask
+  const handleAcceptCurrentAsk = () => {
+    const savings = fareResult.high - currentAsk;
+    onLockFare(currentAsk, savings);
+  };
+
+  // Handle use AI fair-price suggestion
+  const handleUseAISuggestion = () => {
+    if (coPilotAdvice) {
+      // Ensure the suggested offer doesn't exceed currentAsk and is within guardrails
+      const suggestedOffer = Math.min(coPilotAdvice.suggested, currentAsk);
+      const validatedOffer = Math.max(
+        Math.min(suggestedOffer, fareResult.high),
+        fareResult.low
+      );
+      handleOffer(validatedOffer);
+    }
+  };
+
   const inputsDisabled = isLoading || showLastPrice || offers.length >= MAX_OFFERS;
 
   // Generate offer chips (80%, 95%, 100% of fair), rounded to nearest 50
@@ -141,6 +160,17 @@ export default function NegotiateScreen({
       {/* Driver Card */}
       <DriverCard vehicle={vehicle} eta={4} />
 
+      {/* Turn Indicator */}
+      <div className="text-center py-2">
+        <div className={`inline-block px-3 py-1 rounded-full text-sm font-medium ${
+          isLoading ? 'bg-warning text-ink' : 
+          offers.length % 2 === 0 ? 'bg-accent text-ink' : 'bg-primary text-white'
+        }`}>
+          {isLoading ? 'Driver thinking...' : 
+           offers.length % 2 === 0 ? 'Your turn to offer' : 'Driver\'s turn'}
+        </div>
+      </div>
+
       {/* Chat Messages */}
       <div className="space-y-2 mb-6">
         {chatMessages.map((msg, index) => (
@@ -162,6 +192,24 @@ export default function NegotiateScreen({
       <div className="text-center text-sm text-muted mb-4">
         Offers left: {Math.max(0, MAX_OFFERS - offers.length)} of {MAX_OFFERS}
       </div>
+
+      {/* Quick Actions */}
+      {!isLoading && !showLastPrice && offers.length < MAX_OFFERS && (
+        <div className="grid grid-cols-2 gap-3 mb-6">
+          <button
+            onClick={handleAcceptCurrentAsk}
+            className="py-3 bg-success text-white rounded-lg font-semibold hover:bg-opacity-90 active:scale-[0.98]"
+          >
+            Accept ₦{currentAsk.toLocaleString()}
+          </button>
+          <button
+            onClick={handleWalkAway}
+            className="py-3 bg-danger text-white rounded-lg font-semibold hover:bg-opacity-90 active:scale-[0.98]"
+          >
+            Walk away
+          </button>
+        </div>
+      )}
 
       {/* Offer Chips */}
       <div className="mb-6">
@@ -186,13 +234,26 @@ export default function NegotiateScreen({
 
       {/* Co-Pilot Card */}
       {coPilotAdvice && (
-        <CoPilotCard
-          suggested={coPilotAdvice.suggested}
-          chance={coPilotAdvice.chance}
-          tip={coPilotAdvice.tip}
-          onSuggest={() => handleOffer(coPilotAdvice.suggested)}
-          disabled={inputsDisabled}
-        />
+        <div className="space-y-4">
+          {/* AI Fair-Price Suggestion Preview */}
+          <div className="bg-surface border border-muted rounded-xl p-4">
+            <div className="flex justify-between items-center">
+              <div>
+                <div className="text-sm text-muted">AI fair-price estimate</div>
+                <div className="text-lg font-semibold">₦{coPilotAdvice.suggested.toLocaleString()}</div>
+              </div>
+              <div className="text-xs text-muted">Grounded in engine math</div>
+            </div>
+          </div>
+          
+          <CoPilotCard
+            suggested={coPilotAdvice.suggested}
+            chance={coPilotAdvice.chance}
+            tip={coPilotAdvice.tip}
+            onSuggest={handleUseAISuggestion}
+            disabled={inputsDisabled}
+          />
+        </div>
       )}
 
       {/* Last Price / Accept Section */}

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Route, VehicleType, Condition, calcFare, SAMPLE_ROUTES, VEHICLE_RATES, CONDITION_MULTIPLIERS } from '../lib/engine';
 import TripScreen from '../components/TripScreen';
 import FairFareScreen from '../components/FairFareScreen';
@@ -12,6 +12,7 @@ export default function Home() {
   const [selectedRoute, setSelectedRoute] = useState<Route | null>(null);
   const [selectedVehicle, setSelectedVehicle] = useState<VehicleType | null>(null);
   const [selectedCondition, setSelectedCondition] = useState<Condition | null>(null);
+  const [budget, setBudget] = useState<number | null>(null);
   
   // Fair fare state
   const [fairFareResult, setFairFareResult] = useState<ReturnType<typeof calcFare> | null>(null);
@@ -28,6 +29,7 @@ export default function Home() {
     setSelectedRoute(null);
     setSelectedVehicle(null);
     setSelectedCondition(null);
+    setBudget(null);
     setFairFareResult(null);
     setShowFairFare(false);
     setShowNegotiate(false);
@@ -51,6 +53,7 @@ export default function Home() {
     setSelectedRoute(tankeToChallenge);
     setSelectedVehicle('Taxi');
     setSelectedCondition('Rain');
+    setBudget(null);
   };
 
   // Handle start negotiating
@@ -64,6 +67,18 @@ export default function Home() {
     setSavings(lockedSavings);
     setShowFareLocked(true);
   };
+
+  // Clear stale state when inputs change
+  useEffect(() => {
+    if (selectedRoute || selectedVehicle || selectedCondition || budget) {
+      setFairFareResult(null);
+      setShowFairFare(false);
+      setShowNegotiate(false);
+      setShowFareLocked(false);
+      setFinalFare(0);
+      setSavings(0);
+    }
+  }, [selectedRoute, selectedVehicle, selectedCondition, budget]);
 
   return (
     <main className="flex-1 container mx-auto px-4 py-6">
@@ -79,26 +94,18 @@ export default function Home() {
           selectedRoute={selectedRoute}
           selectedVehicle={selectedVehicle}
           selectedCondition={selectedCondition}
+          budget={budget}
           onRouteChange={(route) => {
             setSelectedRoute(route);
-            setFairFareResult(null);
-            setShowFairFare(false);
-            setShowNegotiate(false);
-            setShowFareLocked(false);
           }}
           onVehicleChange={(vehicle) => {
             setSelectedVehicle(vehicle);
-            setFairFareResult(null);
-            setShowFairFare(false);
-            setShowNegotiate(false);
-            setShowFareLocked(false);
           }}
           onConditionChange={(condition) => {
             setSelectedCondition(condition);
-            setFairFareResult(null);
-            setShowFairFare(false);
-            setShowNegotiate(false);
-            setShowFareLocked(false);
+          }}
+          onBudgetChange={(newBudget) => {
+            setBudget(newBudget);
           }}
           onGetFairFare={handleGetFairFare}
           onDemoPreset={handleDemoPreset}
@@ -109,6 +116,7 @@ export default function Home() {
       ) : showFairFare && fairFareResult && !showNegotiate && !showFareLocked ? (
         <FairFareScreen
           fareResult={fairFareResult}
+          budget={budget}
           onNavigate={handleStartNegotiating}
           onBack={() => {
             setShowFairFare(false);

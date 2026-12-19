@@ -1,15 +1,17 @@
 'use client';
 
-import React from 'react';
-import { Route, VehicleType, Condition } from '../lib/engine';
+import React, { useState } from 'react';
+import { Route, VehicleType, Condition, round50 } from '../lib/engine';
 
 interface TripScreenProps {
   selectedRoute: Route | null;
   selectedVehicle: VehicleType | null;
   selectedCondition: Condition | null;
+  budget: number | null;
   onRouteChange: (route: Route | null) => void;
   onVehicleChange: (vehicle: VehicleType | null) => void;
   onConditionChange: (condition: Condition | null) => void;
+  onBudgetChange: (budget: number | null) => void;
   onGetFairFare: () => void;
   onDemoPreset: () => void;
   routes: Route[];
@@ -21,16 +23,49 @@ export default function TripScreen({
   selectedRoute,
   selectedVehicle,
   selectedCondition,
+  budget,
   onRouteChange,
   onVehicleChange,
   onConditionChange,
+  onBudgetChange,
   onGetFairFare,
   onDemoPreset,
   routes,
   vehicleTypes,
   conditions
 }: TripScreenProps) {
+  const [budgetError, setBudgetError] = useState<string | null>(null);
   const isFormComplete = selectedRoute && selectedVehicle && selectedCondition;
+
+  const handleBudgetChange = (value: string) => {
+    setBudgetError(null);
+    
+    // Allow empty input
+    if (value === '') {
+      onBudgetChange(null);
+      return;
+    }
+    
+    // Remove non-numeric characters except commas
+    const numericValue = value.replace(/[^0-9]/g, '');
+    
+    // Convert to number
+    const numValue = numericValue ? parseInt(numericValue, 10) : null;
+    
+    if (numValue === null) {
+      onBudgetChange(null);
+      return;
+    }
+    
+    // Validate range (using reasonable bounds)
+    if (numValue < 200 || numValue > 50000) {
+      setBudgetError('Budget should be between ₦200 and ₦50,000');
+    } else {
+      // Round to nearest 50
+      const rounded = round50(numValue);
+      onBudgetChange(rounded);
+    }
+  };
 
   return (
     <div className="space-y-8">
@@ -102,6 +137,24 @@ export default function TripScreen({
             </button>
           ))}
         </div>
+      </div>
+
+      {/* Budget Input */}
+      <div>
+        <h2 className="text-xl font-semibold mb-2">Budget / Max Price (₦, optional)</h2>
+        <p className="text-sm text-muted mb-3">
+          Private preference for coaching (not a hard lock or real payment)
+        </p>
+        <input
+          type="text"
+          value={budget?.toString() || ''}
+          onChange={(e) => handleBudgetChange(e.target.value)}
+          placeholder="Enter maximum amount"
+          className="w-full p-4 border border-muted rounded-xl bg-surface focus:outline-none focus:ring-2 focus:ring-primary"
+        />
+        {budgetError && (
+          <p className="text-sm text-danger mt-2">{budgetError}</p>
+        )}
       </div>
 
       {/* Get Fair Fare Button */}
