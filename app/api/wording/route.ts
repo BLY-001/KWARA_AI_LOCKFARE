@@ -256,6 +256,7 @@ export async function GET() {
     headers: { 'Content-Type': 'application/json' }
   });
 }
+
 // Health check endpoint
 export async function GET() {
   return new Response(JSON.stringify({ 
