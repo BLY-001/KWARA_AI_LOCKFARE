@@ -71,14 +71,14 @@ export function calcFare(route: Route, vehicle: VehicleType, condition: Conditio
   const high = round50(1.15 * fair);
   
   // Generate reason string
-  let upliftText = '';
+  let reason: string;
   if (condition === 'Rain') {
-    upliftText = ': +20% demand uplift';
+    reason = `${route.km} km ${vehicle} trip in rain: +20% demand uplift`;
   } else if (condition === 'Rush hour') {
-    upliftText = ' at rush hour: +15% demand uplift';
+    reason = `${route.km} km ${vehicle} trip at rush hour: +15% demand uplift`;
+  } else {
+    reason = `${route.km} km ${vehicle} trip in normal conditions`;
   }
-  
-  const reason = `${route.km} km ${vehicle} trip in ${condition.toLowerCase()}${upliftText}`;
   
   return { raw, fair, low, high, reason };
 }

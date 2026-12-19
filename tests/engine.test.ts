@@ -66,6 +66,44 @@ describe('LockFare Engine', () => {
       
       route = getRouteByName('Fate to Sango');
       result = calcFare(route, 'Bike', 'Normal');
+      expect(result.fair).toBe(700);
+
+      // Taxi fares
+      route = getRouteByName('Tanke to Challenge');
+      result = calcFare(route, 'Taxi', 'Normal');
+      expect(result.fair).toBe(1100);
+      
+      route = getRouteByName('Geri Alimi to Post Office');
+      result = calcFare(route, 'Taxi', 'Normal');
+      expect(result.fair).toBe(800);
+      
+      route = getRouteByName('Offa Garage to Tanke');
+      result = calcFare(route, 'Taxi', 'Normal');
+      expect(result.fair).toBe(950);
+      
+      route = getRouteByName('Fate to Sango');
+      result = calcFare(route, 'Taxi', 'Normal');
+      expect(result.fair).toBe(1250);
+
+      // Car fares
+      route = getRouteByName('Tanke to Challenge');
+      result = calcFare(route, 'Car', 'Normal');
+      expect(result.fair).toBe(1800);
+      
+      route = getRouteByName('Geri Alimi to Post Office');
+      result = calcFare(route, 'Car', 'Normal');
+      expect(result.fair).toBe(1300);
+      
+      route = getRouteByName('Offa Garage to Tanke');
+      result = calcFare(route, 'Car', 'Normal');
+      expect(result.fair).toBe(1550);
+      
+      route = getRouteByName('Fate to Sango');
+      result = calcFare(route, 'Car', 'Normal');
+      expect(result.fair).toBe(2050);
+    });
+  });
+
   describe('validateOffer', () => {
     it('should validate offers correctly', () => {
       const fair = 1300;
@@ -134,6 +172,23 @@ describe('LockFare Engine', () => {
     });
 
     it('should handle exhausted offers scenario', () => {
+      // Offers 1000, 1000, 1000: counters 1400, 1350, 1350 (last price 1350)
+      let response;
+
+      response = driverReply(1000, fare, fare.high, 1);
+      expect(response.action).toBe('counter');
+      expect(response.ask).toBe(1400);
+
+      response = driverReply(1000, fare, 1400, 2);
+      expect(response.action).toBe('counter');
+      expect(response.ask).toBe(1350);
+
+      response = driverReply(1000, fare, 1350, 3);
+      expect(response.action).toBe('counter');
+      expect(response.ask).toBe(1350);
+    });
+  });
+
   describe('coPilot', () => {
     const route = getRouteByName('Tanke to Challenge');
     const fare = calcFare(route, 'Taxi', 'Rain'); // fair: 1300, high: 1500
@@ -191,60 +246,6 @@ describe('LockFare Engine', () => {
           });
         });
       });
-    });
-  });
-});
-      // Offers 1000, 1000, 1000: counters 1400, 1350, 1350 (last price 1350)
-      let response;
-
-      response = driverReply(1000, fare, fare.high, 1);
-      expect(response.action).toBe('counter');
-      expect(response.ask).toBe(1400);
-
-      response = driverReply(1000, fare, 1400, 2);
-      expect(response.action).toBe('counter');
-      expect(response.ask).toBe(1350);
-
-      response = driverReply(1000, fare, 1350, 3);
-      expect(response.action).toBe('counter');
-      expect(response.ask).toBe(1350);
-    });
-  });
-      expect(result.fair).toBe(700);
-
-      // Taxi fares
-      route = getRouteByName('Tanke to Challenge');
-      result = calcFare(route, 'Taxi', 'Normal');
-      expect(result.fair).toBe(1100);
-      
-      route = getRouteByName('Geri Alimi to Post Office');
-      result = calcFare(route, 'Taxi', 'Normal');
-      expect(result.fair).toBe(800);
-      
-      route = getRouteByName('Offa Garage to Tanke');
-      result = calcFare(route, 'Taxi', 'Normal');
-      expect(result.fair).toBe(950);
-      
-      route = getRouteByName('Fate to Sango');
-      result = calcFare(route, 'Taxi', 'Normal');
-      expect(result.fair).toBe(1250);
-
-      // Car fares
-      route = getRouteByName('Tanke to Challenge');
-      result = calcFare(route, 'Car', 'Normal');
-      expect(result.fair).toBe(1800);
-      
-      route = getRouteByName('Geri Alimi to Post Office');
-      result = calcFare(route, 'Car', 'Normal');
-      expect(result.fair).toBe(1300);
-      
-      route = getRouteByName('Offa Garage to Tanke');
-      result = calcFare(route, 'Car', 'Normal');
-      expect(result.fair).toBe(1550);
-      
-      route = getRouteByName('Fate to Sango');
-      result = calcFare(route, 'Car', 'Normal');
-      expect(result.fair).toBe(2050);
     });
   });
 });

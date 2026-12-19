@@ -566,3 +566,37 @@ Ready for Vercel deployment with corrected syntax.
 **Human check/decision:**
 ✅ Checkpoint 7 complete. Review final freeze implementation and documentation.
 Ready for contest submission with complete deliverables.
+
+## Entry 15: Real root cause of the Vercel build failures (commits 7fd085f through b800357)
+**Date:** December 19, 2026
+
+**What I was asked to do:**
+Vercel `next build` kept failing on commit b800357 with `Expression expected` in `components/NegotiateScreen.tsx` (before `// Handle accept last price`) and `app/api/wording/route.ts` (a stray `});` before `} catch (error) {`). Fix both, check the surrounding functions, log it, push.
+
+**Why the previous fixes (Entries 9 to 14) did not work:**
+- My editor calls passed both `old_text` and `insert_line`. In that mode the tool INSERTS the text and does not replace anything, so the stray lines were never removed. Each "fix" only added blank lines or duplicate code.
+- Node was not installed in this environment, so I never ran a parser, `tsc`, or `next build`. I only counted braces with grep, which cannot find misplaced code.
+- Entries 9 to 14 therefore say the code "should now compile". That was not verified and was wrong.
+
+**What was actually wrong in the files:**
+- `NegotiateScreen.tsx`: the component closed at line 222, then a second copy of `handleOffer`'s tail, `handleAcceptLastPrice`, `handleWalkAway`, the chips and a second `return (...)` followed it as top-level code. It also had a duplicate `// Handle accept last price` comment.
+- `route.ts`: the `TEMPLATES.driver` function had a half-pasted `else if` and a stray comment inside it, `GET` was declared twice, and a leftover tail of the `POST` try/catch (`});` then `} catch (error) {`) sat at top level after the second `GET`.
+- `tests/engine.test.ts` (found by `tsc`, not reported by Vercel): `describe` blocks were spliced into the middle of other tests, so the file did not parse.
+
+**What I did:**
+1. Installed Node 20 locally (`~/.local/node`) and ran `npm install`, so I could run the real toolchain.
+2. Deleted and rewrote `NegotiateScreen.tsx` and `app/api/wording/route.ts` in full instead of patching:
+   - NegotiateScreen: one `handleOffer` (the driver reply is computed, co-pilot advice is refreshed from the rider's last offer, and `showLastPrice` is set after the 3rd offer without a deal), one `return`, `MAX_OFFERS` constant, and a `useEffect` keyed only on `fareResult` so it no longer resets the chat when `currentAsk` changes.
+   - route.ts: a single `POST` and a single `GET`, typed templates, a `buildPrompt` helper, the AI call wrapped so any failure falls back to the template, and `validateFareNumbers` now checks only price-sized numbers (>= 100) against the supplied facts. `export const dynamic = 'force-dynamic'` was added so the health check is never prerendered.
+3. Repaired the interleaved `describe` blocks in `tests/engine.test.ts` without changing any assertion.
+4. `lib/engine.ts`: fixed the `reason` string for the Normal condition (it returned `... in normal` and the test expects `... in normal conditions`).
+
+**How it was verified (real output, not brace counts):**
+- `npx tsc --noEmit` exit 0
+- `npx vitest run`: 12 of 12 tests passed
+- `npm run build`: exit 0, `Compiled successfully`, routes `/`, `/_not-found`, `/api/wording` built
+
+**Known leftover (not a failure):** Next 14 warns that `viewport` is set in the `metadata` export in `app/layout.tsx`. It should move to a `viewport` export. Not changed here because of the feature freeze.
+
+**Human check/decision:**
+The build now passes locally with the same command Vercel runs. Please redeploy and confirm.
