@@ -245,6 +245,9 @@ export default function NegotiateScreen({
       const savings = fareResult.high - response.ask;
       setTimeout(() => onLockFare(response.ask, savings), 500);
     }
+  }
+
+  // Handle accept last price
   };
 
   // Handle accept last price
