@@ -248,7 +248,6 @@ export default function NegotiateScreen({
   }
 
   // Handle accept last price
-  };
 
   // Handle accept last price
   const handleAcceptLastPrice = () => {
