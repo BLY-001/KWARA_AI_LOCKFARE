@@ -7,6 +7,7 @@ LockFare is a mobile-first web app where riders in Ilorin, Nigeria agree on a fa
 - **Fair Pricing**: Transparent fare calculation based on distance, time, and conditions
 - **AI Coaching**: Intelligent co-pilot suggests optimal offers during negotiation
 - **Pre-Agreement**: Lock fare before boarding to avoid disputes
+- **Budget Guidance**: Optional budget input for personal price coaching (private preference, not binding)
 - **Sample Data**: Demo with predefined routes and vehicles
 
 ## Technology Stack
@@ -66,15 +67,15 @@ npm run dev
 │   ├── page.tsx                 # Main page with state management
 │   └── globals.css              # Global styles and design system
 ├── components/
-│   ├── TripScreen.tsx           # Route selection and inputs
-│   ├── FairFareScreen.tsx       # Fair price display and range
-│   ├── NegotiateScreen.tsx      # Negotiation interface
+│   ├── TripScreen.tsx           # Route selection and inputs with budget guidance
+│   ├── FairFareScreen.tsx       # Fair price display, range, and budget fit
+│   ├── NegotiateScreen.tsx      # Interactive negotiation with turn status
 │   ├── FareLockedScreen.tsx      # Confirmation screen
 │   ├── DriverCard.tsx           # Driver information display
 │   ├── ChatBubble.tsx           # Conversation bubbles
 │   ├── OfferChips.tsx           # Quick offer suggestions
 │   ├── CustomOfferInput.tsx     # Custom offer with stepper
-│   └── CoPilotCard.tsx           # AI co-pilot advice
+│   └── CoPilotCard.tsx           # AI co-pilot advice with fair-price preview
 ├── lib/
 │   ├── engine.ts                # Core business logic
 │   └── templates.ts              # Fallback templates for AI content
