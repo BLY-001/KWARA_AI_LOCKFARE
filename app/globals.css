@@ -1,0 +1,102 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --foreground-rgb: 18, 33, 26;
+  --background-rgb: 247, 248, 245;
+  --surface-rgb: 255, 255, 255;
+  --primary-rgb: 11, 107, 58;
+  --accent-rgb: 242, 169, 0;
+  --muted-rgb: 85, 100, 92;
+  --danger-rgb: 179, 38, 30;
+}
+
+body {
+  color: rgb(var(--foreground-rgb));
+  background: rgb(var(--background-rgb));
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+
+/* Prevent horizontal scrolling */
+html, body {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+@layer utilities {
+  .text-ink {
+    color: rgb(var(--foreground-rgb));
+  }
+  .text-muted {
+    color: rgb(var(--muted-rgb));
+  }
+  .text-danger {
+    color: rgb(var(--danger-rgb));
+  }
+  .bg-background {
+    background-color: rgb(var(--background-rgb));
+  }
+  .bg-surface {
+    background-color: rgb(var(--surface-rgb));
+  }
+  .bg-primary {
+    background-color: rgb(var(--primary-rgb));
+  }
+  .bg-accent {
+    background-color: rgb(var(--accent-rgb));
+  }
+  .bg-danger {
+    background-color: rgb(var(--danger-rgb));
+  }
+  .text-primary {
+    color: rgb(var(--primary-rgb));
+  }
+  .text-accent {
+    color: rgb(var(--accent-rgb));
+  }
+  .border-primary {
+    border-color: rgb(var(--primary-rgb));
+  }
+  .border-muted {
+    border-color: rgb(var(--muted-rgb));
+  }
+}
+
+/* Mobile-first responsive design - Target 390px width */
+.container {
+  max-width: 390px;
+  margin-left: auto;
+  margin-right: auto;
+  width: 100%;
+  padding-left: 1rem;
+  padding-right: 1rem;
+}
+
+/* Ensure no horizontal overflow */
+* {
+  box-sizing: border-box;
+}
+
+/* Prevent text selection on mobile */
+*:not(input):not(textarea) {
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Larger tap targets for mobile */
+button, a, select {
+  min-height: 48px;
+  min-width: 48px;
+}
+
+/* Focus states for accessibility */
+button:focus-visible, a:focus-visible, input:focus-visible {
+  outline: 2px solid rgb(var(--primary-rgb));
+  outline-offset: 2px;
+}
