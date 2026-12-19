@@ -194,7 +194,6 @@ export default function NegotiateScreen({
         <div className="bg-surface border border-muted rounded-xl p-4 mb-6">
           <h3 className="text-lg font-semibold mb-2">Last Price</h3>
           <div className="text-2xl font-bold text-primary mb-4">
-}
             ₦{currentAsk.toLocaleString()}
           </div>
           <div className="flex gap-3">
@@ -222,6 +221,8 @@ export default function NegotiateScreen({
   );
 }
     
+
+
     setChatMessages(prev => [...prev, { speaker: 'Driver', message: driverMessage }]);
     
     // Update co-pilot advice

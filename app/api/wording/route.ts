@@ -105,6 +105,9 @@ export async function POST(request: NextRequest) {
         }), {
           headers: { 'Content-Type': 'application/json' }
         });
+      }
+    }
+    
     // Prepare allowed fares for validation
     const allowedFares = {
       low: facts.low,
@@ -203,11 +206,6 @@ export async function POST(request: NextRequest) {
       // Cache the successful response
       cache.set(cacheKey, responseText);
       
-      return new Response(JSON.stringify({
-        text: responseText,
-        cached: false
-      }), {
-        headers: { 'Content-Type': 'application/json' }
       return new Response(JSON.stringify({
         text: responseText,
         cached: false
